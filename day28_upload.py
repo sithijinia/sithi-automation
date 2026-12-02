@@ -18,8 +18,8 @@ upload.send_keys(file_path)
 driver.find_element(By.ID, "file-submit").click()
 
 # 4. Verify
-heading = driver.find_element(By.TAG_NAME, "h3").text
-uploaded = driver.find_element(By.ID, "uploaded-files").text
+uploaded = driver.find_element(By.ID, "uploaded-files").text   # first: only on the new page
+heading = driver.find_element(By.TAG_NAME, "h3").text          # then: now it's the new h3
 print(heading)
 print("Uploaded file:", uploaded)
 assert heading == "File Uploaded!", "Upload failed!"
