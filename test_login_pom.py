@@ -11,8 +11,14 @@ def test_valid_login_pom(driver):
 
 
 @pytest.mark.regression
-def test_locked_user_pom(driver):
+@pytest.mark.parametrize("username, password, expected_error", [
+    ("locked_out_user", "secret_sauce", "locked out"),
+    ("wrong_user", "secret_sauce", "do not match"),
+    ("", "secret_sauce", "Username is required"),
+    ("standard_user", "", "Password is required"),
+])
+def test_login_errors_pom(driver, username, password, expected_error):
     page = LoginPage(driver)
     page.open()
-    page.login("locked_out_user", "secret_sauce")
-    assert "locked out" in page.get_error()
+    page.login(username, password)
+    assert expected_error in page.get_error()
