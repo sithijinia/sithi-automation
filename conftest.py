@@ -1,3 +1,4 @@
+import os
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -28,3 +29,15 @@ def inventory(driver):
     login.open()
     login.login("standard_user", "secret_sauce")
     return InventoryPage(driver)
+
+
+# 📹 CCTV: টেস্ট fail করলে নিজে থেকে স্ক্রিনশট
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.when == "call" and report.failed:
+        driver = item.funcargs.get("driver")
+        if driver is not None:
+            os.makedirs("screenshots", exist_ok=True)
+            driver.save_screenshot(f"screenshots/FAILED_{item.name}.png")
