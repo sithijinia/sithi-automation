@@ -115,4 +115,4 @@ pytest --html=report.html --self-contained-html
 
 ## 👩‍💻 Author
 
-**Sabikun Nahar Sithi** GitHub: [@sithijinia](https://github.com/sithijinia)
+**Sabikun Nahar Sithi** · GitHub: [@sithijinia](https://github.com/sithijinia)
