@@ -15,11 +15,29 @@ Model (POM)**.
 
 **Total: 16 tests**
 
+## 🧠 Test strategy and design decisions
+
+- **Smoke vs regression:** `smoke` tests cover the critical path a customer
+  needs: valid login, products page, add to cart, cart page and a full order.
+  `regression` tests cover negative cases and details, such as login errors,
+  empty checkout fields and removing items.
+- **Test isolation:** every test opens a fresh Chrome browser through the
+  `driver` fixture, and the browser is closed after the test, even if it fails.
+  Tests do not depend on each other.
+- **Assertions only in tests:** page classes in `pages/` hold locators and
+  actions only. All `assert` statements are in `tests/`.
+- **Stable waits:** an implicit wait is set for all tests, and the Cart and
+  Checkout page objects first wait for an element that only exists on that page.
+  This fixed flaky tests that read the previous page too early.
+- **Test data:** login details are in a fixture in `conftest.py`. Other data is
+  kept in `@pytest.mark.parametrize` tables, so a new case is one new line. Only
+  fake names (for example "Test User") are used.
+
 ## 🛠️ Tech stack
 
 - Python
 - Selenium WebDriver
-- pytest (fixtures, parametrize, markers)
+- pytest (fixtures, parametrize, markers, hooks)
 - pytest-html (HTML reports)
 - Page Object Model
 
@@ -32,9 +50,9 @@ sithi-automation/
 │   ├── inventory_page.py
 │   ├── cart_page.py
 │   └── checkout_page.py
-├── tests/            # Test files
+├── tests/            # Test files (all assertions are here)
 ├── screenshots/      # Screenshots (saved automatically on failure)
-├── practice/         # Earlier learning exercises
+├── practice/         # My earlier learning exercises (not part of the test suite)
 ├── conftest.py       # Shared fixtures + screenshot on failure
 ├── pytest.ini        # pytest settings and markers
 └── requirements.txt  # Packages to install
@@ -42,16 +60,25 @@ sithi-automation/
 
 ## ▶️ How to run
 
-```bash
-# 1. Create and activate a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
+**Prerequisites:** Python 3.10 or newer and Google Chrome. Selenium downloads
+the matching Chrome driver automatically.
 
-# 2. Install packages
+```bash
+# 1. Create a virtual environment
+python3 -m venv .venv
+
+# 2. Activate it
+source .venv/bin/activate        # macOS / Linux
+.venv\Scripts\activate           # Windows
+
+# 3. Install packages
 pip install -r requirements.txt
 
-# 3. Run all tests
+# 4. Run all tests
 pytest
+
+# Run one test file
+pytest tests/test_login_pom.py
 
 # Run only smoke tests
 pytest -m smoke
@@ -62,18 +89,29 @@ pytest --html=report.html --self-contained-html
 
 ## ✨ Features
 
-- **Page Object Model**: each page has its own class, so a locator change is
+- **Page Object Model:** each page has its own class, so a locator change is
   fixed in one place
-- **Fixtures** in `conftest.py`: browser setup and login are shared by all tests
+- **Shared fixtures** in `conftest.py` for browser setup and login
 - **Data-driven tests** with `@pytest.mark.parametrize`
-- **Markers**: `smoke` and `regression` test groups
-- **Screenshot on failure**: a screenshot is saved automatically when a test
-  fails
-- **Stable waits**: each page object waits for an element unique to that page
+- **Markers:** `smoke` and `regression` test groups
+- **Screenshot on failure:** a pytest hook saves a screenshot automatically when
+  a test fails
+- **HTML report** with pytest-html
+
+## 📊 HTML test report
+
+![HTML report](screenshots/html_report.png)
 
 ## 📸 Order complete
 
 ![Order complete](screenshots/order_complete.png)
+
+## 🗺️ Future plans
+
+- Run the tests automatically on every push with GitHub Actions (CI)
+- Headless browser mode
+- API tests
+- More coverage: product sorting and other Sauce Demo users
 
 ## 👩‍💻 Author
 
